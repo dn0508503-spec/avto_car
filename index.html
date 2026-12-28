@@ -235,6 +235,9 @@
   .hall-hotspots.hidden { opacity: 0; pointer-events: none; }
   .hall-hotspots.hidden * { pointer-events: none !important; }
 
+  /* Mobile-only Showroom Cards Grid (shows ALL 4 cars of active hall clearly on phones) */
+  .mobile-hall-grid-wrap { display: none; }
+
   .showroom-scene {
     position: absolute;
     inset: -3.5%;
@@ -971,37 +974,66 @@
     body.modal-open .hall-switcher { opacity: 0; pointer-events: none; }
 
     /* Subtle compact side arrows hugging phone edges */
-    .hall-arrow { width: 28px; height: 28px; font-size: 15px; opacity: 0.78; }
+    .hall-arrow { position: absolute; top: 50%; width: 28px; height: 28px; font-size: 15px; opacity: 0.85; }
     .hall-arrow.left { left: 6px; }
     .hall-arrow.right { right: 6px; }
 
-    /* Mobile showroom framing & crisp non-overlapping car pills */
-    .showroom-hall-img { object-position: 54% 52%; }
-    .wall-ring { display: none; }
-    .w16-trigger {
-      left: 12px;
-      top: auto;
-      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px);
-      transform: none;
-      padding: 5px 10px;
-      font-size: 9.5px;
+    /* Mobile: keep FULL 16:9 hall photo uncropped + show all 4 cars in a clean 2x2 grid below */
+    .app-shell { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .showroom-viewport {
+      height: auto;
+      aspect-ratio: 16 / 9;
+      margin-top: calc(max(12px, env(safe-area-inset-top)) + 78px);
+      width: 100%;
+      flex-shrink: 0;
     }
-    .w16-trigger:hover { transform: translateX(2px); }
+    .showroom-scene { inset: 0; width: 100%; height: 100%; transform: none !important; }
+    .showroom-hall-img { object-fit: cover; object-position: center center; }
+    .hall-arrow { top: calc(max(12px, env(safe-area-inset-top)) + 78px + 28vw); }
+    .hotspots-layer { display: none; }
 
-    .car-hitbox { display: none; }
-    .car-spot { gap: 3px; }
-    .car-pill { padding: 3.5px 7px; border-radius: 10px; }
-    .car-pill-name { font-size: 8.5px; letter-spacing: 0.01em; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
-    .car-pill-price { font-size: 8px; }
-    .car-dot { width: 7px; height: 7px; }
-    .car-spot[data-car="audi"] { left: 25% !important; top: 61% !important; }
-    .car-spot[data-car="bmw"] { left: 53% !important; top: 41% !important; }
-    .car-spot[data-car="bugatti"] { left: 76% !important; top: 30% !important; }
-    .car-spot[data-car="ferrari"] { left: 76% !important; top: 71% !important; }
-    .car-spot[data-car="porsche"] { left: 25% !important; top: 61% !important; }
-    .car-spot[data-car="amg"] { left: 53% !important; top: 41% !important; }
-    .car-spot[data-car="mclaren"] { left: 76% !important; top: 30% !important; }
-    .car-spot[data-car="lamborghini"] { left: 76% !important; top: 71% !important; }
+    .mobile-hall-grid-wrap {
+      display: block;
+      padding: 12px 12px calc(max(10px, env(safe-area-inset-bottom)) + 74px);
+    }
+    .mobile-hall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .m-car-card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    .m-car-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      background: #070709;
+    }
+    .m-car-body { padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .m-car-brand { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    .m-car-name { font-size: 11px; font-weight: 600; color: #fff; line-height: 1.2; }
+    .m-car-meta { font-size: 9.5px; color: var(--muted); margin-bottom: 6px; }
+    .m-car-btns { display: flex; gap: 5px; margin-top: auto; }
+    .m-btn {
+      flex: 1;
+      padding: 6px 4px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      text-align: center;
+    }
+    .m-btn.accent { background: var(--accent); color: #0b0b0e; border-color: transparent; }
 
     /* Ultra-compact swipeable bottom dock */
     .bottom-dock {
@@ -1231,6 +1263,11 @@
     <button class="hall-arrow left" id="btnPrevHall" type="button" aria-label="Previous Hall">‹</button>
     <button class="hall-arrow right" id="btnNextHall" type="button" aria-label="Next Hall">›</button>
   </main>
+
+  <!-- Mobile-only full uncropped 4-car grid synced with Hall 1 / Hall 2 -->
+  <section class="mobile-hall-grid-wrap" id="mobileHallGridWrap" aria-label="Showroom Cars">
+    <div class="mobile-hall-grid" id="mobileHallGrid"></div>
+  </section>
 
   <div class="showroom-hint" id="lblHint">Move cursor for parallax · Click any car for 3D Interior</div>
 
@@ -2050,6 +2087,7 @@
     if (state.selectedCarId) renderDetail(state.selectedCarId);
     renderCompareTable();
     renderFleet();
+    renderMobileHallGrid();
   }
 
   // Smooth Parallax in Showroom
@@ -2225,6 +2263,41 @@
 
   document.getElementById('btnFleet').addEventListener('click', () => { renderFleet(); openModal('fleetModal'); });
   
+
+  const HALL_CARS = {
+    1: ['audi', 'bmw', 'bugatti', 'ferrari'],
+    2: ['porsche', 'amg', 'mclaren', 'lamborghini']
+  };
+  function renderMobileHallGrid() {
+    const el = document.getElementById('mobileHallGrid');
+    if (!el) return;
+    const t = I18N[state.lang];
+    const ids = HALL_CARS[state.hall] || HALL_CARS[1];
+    el.innerHTML = ids.map(id => {
+      const c = CARS[id];
+      return `
+        <div class="m-car-card">
+          <img src="${c.img}" alt="${c.name}" data-open-ext="${c.id}">
+          <div class="m-car-body">
+            <div class="m-car-brand">${c.brand}</div>
+            <div class="m-car-name">${c.name}</div>
+            <div class="m-car-meta">${c.hpLabel} · <strong style="color:var(--accent)">${c.priceFormatted}</strong></div>
+            <div class="m-car-btns">
+              <button class="m-btn" data-m-ext="${c.id}" type="button">${t.btnExtShort}</button>
+              <button class="m-btn accent" data-m-int="${c.id}" type="button">${t.btnIntShort}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    el.querySelectorAll('[data-m-ext], [data-open-ext]').forEach(b => {
+      b.addEventListener('click', () => openCar(b.dataset.mExt || b.dataset.openExt, 'exterior'));
+    });
+    el.querySelectorAll('[data-m-int]').forEach(b => {
+      b.addEventListener('click', () => openCar(b.dataset.mInt, 'interior'));
+    });
+  }
+
   function setHall(num) {
     state.hall = num;
     document.getElementById('hallImg1').classList.toggle('active', num === 1);
@@ -2233,6 +2306,7 @@
     document.getElementById('hotspotsHall2').classList.toggle('hidden', num !== 2);
     document.getElementById('btnHall1').classList.toggle('active', num === 1);
     document.getElementById('btnHall2').classList.toggle('active', num === 2);
+    renderMobileHallGrid();
   }
   document.getElementById('btnHall1').addEventListener('click', () => setHall(1));
   document.getElementById('btnHall2').addEventListener('click', () => setHall(2));
