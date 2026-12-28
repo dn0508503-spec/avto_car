@@ -978,62 +978,40 @@
     .hall-arrow.left { left: 6px; }
     .hall-arrow.right { right: 6px; }
 
-    /* Mobile: keep FULL 16:9 hall photo uncropped + show all 4 cars in a clean 2x2 grid below */
-    .app-shell { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    /* Mobile: 100% IDENTICAL full-screen showroom as laptop, horizontally pannable so every car & its floating price tag stay locked in place */
+    .app-shell { overflow: hidden; }
     .showroom-viewport {
-      height: auto;
-      aspect-ratio: 16 / 9;
-      margin-top: calc(max(12px, env(safe-area-inset-top)) + 78px);
+      width: 100vw;
+      height: 100dvh;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .showroom-viewport::-webkit-scrollbar { display: none; }
+    .showroom-scene {
+      position: relative;
+      inset: auto;
+      height: 100dvh;
+      width: calc(100dvh * 16 / 9);
+      min-width: 100vw;
+      transform: none !important;
+    }
+    .showroom-hall-img {
       width: 100%;
-      flex-shrink: 0;
-    }
-    .showroom-scene { inset: 0; width: 100%; height: 100%; transform: none !important; }
-    .showroom-hall-img { object-fit: cover; object-position: center center; }
-    .hall-arrow { top: calc(max(12px, env(safe-area-inset-top)) + 78px + 28vw); }
-    .hotspots-layer { display: none; }
-
-    .mobile-hall-grid-wrap {
-      display: block;
-      padding: 12px 12px calc(max(10px, env(safe-area-inset-bottom)) + 74px);
-    }
-    .mobile-hall-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .m-car-card {
-      border-radius: 14px;
-      overflow: hidden;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.12);
-      display: flex;
-      flex-direction: column;
-    }
-    .m-car-card img {
-      width: 100%;
-      aspect-ratio: 16 / 10;
+      height: 100%;
       object-fit: cover;
-      display: block;
-      background: #070709;
+      object-position: center center;
     }
-    .m-car-body { padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
-    .m-car-brand { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-    .m-car-name { font-size: 11px; font-weight: 600; color: #fff; line-height: 1.2; }
-    .m-car-meta { font-size: 9.5px; color: var(--muted); margin-bottom: 6px; }
-    .m-car-btns { display: flex; gap: 5px; margin-top: auto; }
-    .m-btn {
-      flex: 1;
-      padding: 6px 4px;
-      border-radius: 999px;
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      border: 1px solid rgba(255,255,255,0.16);
-      color: #fff;
-      text-align: center;
-    }
-    .m-btn.accent { background: var(--accent); color: #0b0b0e; border-color: transparent; }
+    .hotspots-layer { display: block; position: absolute; inset: 0; }
+    .wall-ring { width: 24px; height: 24px; }
+    .wall-ring::before { width: 10px; height: 10px; }
+    .w16-trigger { left: 2.8%; top: 43%; padding: 6px 11px; font-size: 10.5px; }
+    .car-pill { padding: 5px 10px; }
+    .car-pill-name { font-size: 10px; }
+    .car-pill-price { font-size: 9.5px; }
+    .car-dot { width: 9px; height: 9px; }
+    .hall-arrow { position: fixed; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; font-size: 17px; opacity: 0.72; }
 
     /* Ultra-compact swipeable bottom dock */
     .bottom-dock {
@@ -1264,10 +1242,7 @@
     <button class="hall-arrow right" id="btnNextHall" type="button" aria-label="Next Hall">›</button>
   </main>
 
-  <!-- Mobile-only full uncropped 4-car grid synced with Hall 1 / Hall 2 -->
-  <section class="mobile-hall-grid-wrap" id="mobileHallGridWrap" aria-label="Showroom Cars">
-    <div class="mobile-hall-grid" id="mobileHallGrid"></div>
-  </section>
+
 
   <div class="showroom-hint" id="lblHint">Move cursor for parallax · Click any car for 3D Interior</div>
 
@@ -1677,7 +1652,7 @@
     },
     RU: {
       sound: 'Звук', w16: 'W16 engine', hall1: 'Зал 1 · Иконы', hall2: 'Зал 2 · Трек', fleet: 'Все авто (8)', fleetTitle: 'Коллекция ÁPICE — 8 суперкаров',
-      hint: 'Двигайте курсор для параллакса · Нажмите на авто для 3D-интерьера',
+      hint: 'Листайте зал вбок · Нажмите на авто для цены и 3D-салона',
       compare: 'Сравнить', testDrive: 'Тест-драйв', finish: 'Цвет',
       extTab: 'Экстерьер', intTab: '3D Интерьер 360°',
       intHint: 'Тяните для обзора 360° · Колёсико — зум', auto: 'Авто', reset: 'Сброс',
@@ -2087,7 +2062,6 @@
     if (state.selectedCarId) renderDetail(state.selectedCarId);
     renderCompareTable();
     renderFleet();
-    renderMobileHallGrid();
   }
 
   // Smooth Parallax in Showroom
@@ -2103,7 +2077,7 @@
   function parallaxLoop() {
     curX += (targetX - curX) * 0.08;
     curY += (targetY - curY) * 0.08;
-    if (!state.selectedCarId) {
+    if (!state.selectedCarId && window.innerWidth > 640) {
       scene.style.transform = `translate3d(${curX}%, ${curY}%, 0) scale(1.01)`;
     }
     requestAnimationFrame(parallaxLoop);
@@ -2264,40 +2238,6 @@
   document.getElementById('btnFleet').addEventListener('click', () => { renderFleet(); openModal('fleetModal'); });
   
 
-  const HALL_CARS = {
-    1: ['audi', 'bmw', 'bugatti', 'ferrari'],
-    2: ['porsche', 'amg', 'mclaren', 'lamborghini']
-  };
-  function renderMobileHallGrid() {
-    const el = document.getElementById('mobileHallGrid');
-    if (!el) return;
-    const t = I18N[state.lang];
-    const ids = HALL_CARS[state.hall] || HALL_CARS[1];
-    el.innerHTML = ids.map(id => {
-      const c = CARS[id];
-      return `
-        <div class="m-car-card">
-          <img src="${c.img}" alt="${c.name}" data-open-ext="${c.id}">
-          <div class="m-car-body">
-            <div class="m-car-brand">${c.brand}</div>
-            <div class="m-car-name">${c.name}</div>
-            <div class="m-car-meta">${c.hpLabel} · <strong style="color:var(--accent)">${c.priceFormatted}</strong></div>
-            <div class="m-car-btns">
-              <button class="m-btn" data-m-ext="${c.id}" type="button">${t.btnExtShort}</button>
-              <button class="m-btn accent" data-m-int="${c.id}" type="button">${t.btnIntShort}</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    el.querySelectorAll('[data-m-ext], [data-open-ext]').forEach(b => {
-      b.addEventListener('click', () => openCar(b.dataset.mExt || b.dataset.openExt, 'exterior'));
-    });
-    el.querySelectorAll('[data-m-int]').forEach(b => {
-      b.addEventListener('click', () => openCar(b.dataset.mInt, 'interior'));
-    });
-  }
-
   function setHall(num) {
     state.hall = num;
     document.getElementById('hallImg1').classList.toggle('active', num === 1);
@@ -2306,26 +2246,21 @@
     document.getElementById('hotspotsHall2').classList.toggle('hidden', num !== 2);
     document.getElementById('btnHall1').classList.toggle('active', num === 1);
     document.getElementById('btnHall2').classList.toggle('active', num === 2);
-    renderMobileHallGrid();
   }
   document.getElementById('btnHall1').addEventListener('click', () => setHall(1));
   document.getElementById('btnHall2').addEventListener('click', () => setHall(2));
   document.getElementById('btnPrevHall').addEventListener('click', () => setHall(state.hall === 1 ? 2 : 1));
   document.getElementById('btnNextHall').addEventListener('click', () => setHall(state.hall === 1 ? 2 : 1));
 
-  // Touch swipe left/right on mobile showroom to switch Hall 1 <-> Hall 2
-  let swipeStartX = null;
-  const vp = document.getElementById('showroomViewport');
-  vp.addEventListener('touchstart', (e) => {
-    if (state.selectedCarId || e.touches.length !== 1) return;
-    swipeStartX = e.touches[0].clientX;
-  }, { passive: true });
-  vp.addEventListener('touchend', (e) => {
-    if (swipeStartX === null || state.selectedCarId) return;
-    const dx = e.changedTouches[0].clientX - swipeStartX;
-    if (Math.abs(dx) > 58) setHall(state.hall === 1 ? 2 : 1);
-    swipeStartX = null;
-  }, { passive: true });
+  // Center the panoramic showroom nicely on mobile screens so user can pan naturally across all 4 cars
+  function centerMobileShowroom() {
+    const vp = document.getElementById('showroomViewport');
+    if (window.innerWidth <= 640 && vp.scrollWidth > vp.clientWidth) {
+      vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) * 0.48;
+    }
+  }
+  window.addEventListener('load', centerMobileShowroom);
+  window.addEventListener('orientationchange', () => setTimeout(centerMobileShowroom, 150));
   document.getElementById('btnV12Jump').addEventListener('click', () => openCar('lamborghini', 'interior'));
 
   document.getElementById('btnW16').addEventListener('click', () => openModal('w16Modal'));
