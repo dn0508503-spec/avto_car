@@ -946,96 +946,126 @@
   button, a, .car-spot, .dock-car-btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
   @media (max-width: 640px) {
-    .topbar { padding: max(12px, env(safe-area-inset-top)) 14px 12px; }
-    .brand { font-size: 13px; letter-spacing: 0.18em; gap: 7px; }
-    .brand-mark { width: 15px; height: 15px; }
-    .topbar-right { gap: 8px; font-size: 10px; }
-    .sound-btn { padding: 5px 8px; gap: 6px; }
-    .lang-btn { padding: 4px 8px; font-size: 10px; }
+    .topbar {
+      padding: max(12px, env(safe-area-inset-top)) 12px 10px;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .brand { font-size: 12.5px; letter-spacing: 0.16em; gap: 6px; flex-shrink: 0; }
+    .brand-mark { width: 14px; height: 14px; }
+    .topbar-right { gap: 6px; font-size: 10px; flex-shrink: 0; }
+    .sound-btn { padding: 5px 6px; gap: 4px; }
+    #lblSound { display: none; }
+    .lang-btn { padding: 4px 8px; font-size: 9.5px; }
 
-    /* Mobile showroom framing & compact non-overlapping hotspots */
-    .showroom-img { object-position: 56% 52%; }
-    .hall-switcher { padding: 2px; }
-    .hall-btn { padding: 5px 9px; font-size: 9px; letter-spacing: 0.08em; }
-    .hall-arrow { width: 32px; height: 32px; font-size: 16px; }
-    .hall-arrow.left { left: 8px; }
-    .hall-arrow.right { right: 8px; }
-    .showroom-hall-img { object-position: 56% 52%; }
-    .car-spot[data-car="porsche"] { left: 26% !important; top: 64% !important; }
-    .car-spot[data-car="amg"] { left: 56% !important; top: 43% !important; }
-    .car-spot[data-car="mclaren"] { left: 77% !important; top: 31% !important; }
-    .car-spot[data-car="lamborghini"] { left: 78% !important; top: 72% !important; }
+    /* Floating centered Hall switcher cleanly below topbar on mobile */
+    .hall-switcher {
+      position: fixed;
+      top: calc(max(12px, env(safe-area-inset-top)) + 42px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      padding: 2px;
+    }
+    .hall-btn { padding: 5px 11px; font-size: 9.5px; letter-spacing: 0.08em; }
+    body.modal-open .hall-switcher { opacity: 0; pointer-events: none; }
+
+    /* Subtle compact side arrows hugging phone edges */
+    .hall-arrow { width: 28px; height: 28px; font-size: 15px; opacity: 0.78; }
+    .hall-arrow.left { left: 6px; }
+    .hall-arrow.right { right: 6px; }
+
+    /* Mobile showroom framing & crisp non-overlapping car pills */
+    .showroom-hall-img { object-position: 54% 52%; }
     .wall-ring { display: none; }
-    .w16-trigger { left: 14px; top: 18%; transform: none; padding: 6px 11px; font-size: 10px; }
+    .w16-trigger {
+      left: 12px;
+      top: auto;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px);
+      transform: none;
+      padding: 5px 10px;
+      font-size: 9.5px;
+    }
     .w16-trigger:hover { transform: translateX(2px); }
 
     .car-hitbox { display: none; }
-    .car-spot { gap: 4px; }
-    .car-pill { padding: 4px 8px; border-radius: 10px; }
-    .car-pill-name { font-size: 9px; letter-spacing: 0.02em; }
-    .car-pill-price { font-size: 8.5px; }
-    .car-dot { width: 8px; height: 8px; }
-    .car-spot[data-car="audi"] { left: 26% !important; top: 64% !important; }
-    .car-spot[data-car="bmw"] { left: 56% !important; top: 43% !important; }
-    .car-spot[data-car="bugatti"] { left: 77% !important; top: 31% !important; }
-    .car-spot[data-car="ferrari"] { left: 78% !important; top: 72% !important; }
+    .car-spot { gap: 3px; }
+    .car-pill { padding: 3.5px 7px; border-radius: 10px; }
+    .car-pill-name { font-size: 8.5px; letter-spacing: 0.01em; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+    .car-pill-price { font-size: 8px; }
+    .car-dot { width: 7px; height: 7px; }
+    .car-spot[data-car="audi"] { left: 25% !important; top: 61% !important; }
+    .car-spot[data-car="bmw"] { left: 53% !important; top: 41% !important; }
+    .car-spot[data-car="bugatti"] { left: 76% !important; top: 30% !important; }
+    .car-spot[data-car="ferrari"] { left: 76% !important; top: 71% !important; }
+    .car-spot[data-car="porsche"] { left: 25% !important; top: 61% !important; }
+    .car-spot[data-car="amg"] { left: 53% !important; top: 41% !important; }
+    .car-spot[data-car="mclaren"] { left: 76% !important; top: 30% !important; }
+    .car-spot[data-car="lamborghini"] { left: 76% !important; top: 71% !important; }
 
-    /* Compact swipeable dock for phones */
+    /* Ultra-compact swipeable bottom dock */
     .bottom-dock {
       bottom: max(10px, env(safe-area-inset-bottom));
-      padding: 6px 8px;
-      gap: 5px;
-      max-width: calc(100vw - 16px);
+      padding: 5px 7px;
+      gap: 4px;
+      max-width: calc(100vw - 14px);
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
     }
-    .dock-car-btn, .dock-action-btn { scroll-snap-align: start; padding: 7px 10px; font-size: 10px; }
-    .mood-dot { width: 12px; height: 12px; }
+    .dock-car-btn, .dock-action-btn { scroll-snap-align: start; padding: 6px 9px; font-size: 9.5px; }
+    .dock-divider { height: 16px; }
+    .mood-dot { width: 11px; height: 11px; }
 
-    /* Compact mobile Studio & 3D Interior View */
+    /* Ultra-compact mobile Studio & 3D Interior View */
     .detail-back-btn {
       top: max(10px, env(safe-area-inset-top));
-      padding: 6px 14px;
-      font-size: 10px;
+      padding: 6px 13px;
+      font-size: 9.5px;
     }
     .detail-inner {
-      padding: calc(max(12px, env(safe-area-inset-top)) + 48px) 12px calc(max(16px, env(safe-area-inset-bottom)) + 20px);
-      gap: 16px;
+      padding: calc(max(12px, env(safe-area-inset-top)) + 44px) 10px calc(max(16px, env(safe-area-inset-bottom)) + 16px);
+      gap: 12px;
     }
-    .view-mode-bar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
-    .view-mode-btn { padding: 8px 10px; font-size: 10px; text-align: center; }
-    .detail-visual { border-radius: 16px; }
-    .detail-img-wrap { aspect-ratio: 4 / 3; }
-    .interior-hud { bottom: 8px; left: 8px; right: 8px; gap: 6px; }
-    .interior-hint-pill { font-size: 9px; padding: 4px 8px; }
-    .int-ctrl-btn { padding: 5px 8px; font-size: 9px; }
-    .paint-bar { padding: 10px 12px; gap: 8px; }
-    .paint-swatch { width: 22px; height: 22px; }
-    .rev-card { padding: 12px 14px; margin-top: 12px; }
-    .rpm-readout { font-size: 15px; }
-    .rev-btn { padding: 8px 14px; font-size: 10px; }
-    .detail-title { font-size: 24px; }
-    .detail-price { font-size: 19px; }
-    .detail-desc { font-size: 12px; }
-    .specs-grid { gap: 8px; }
-    .spec-box { padding: 10px 11px; border-radius: 12px; }
-    .spec-k { font-size: 9px; }
-    .spec-v { font-size: 12px; }
-    .finance-box { padding: 12px 14px; }
-    .finance-monthly { font-size: 18px; }
-    .cta-primary, .cta-secondary { padding: 12px 14px; font-size: 11px; min-width: 130px; }
+    .view-mode-bar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+    .view-mode-btn { padding: 7px 8px; font-size: 9.5px; text-align: center; }
+    .detail-visual { border-radius: 14px; }
+    .detail-img-wrap { aspect-ratio: 4 / 3; min-height: 220px; }
+    .detail-badge { top: 10px; left: 10px; padding: 4px 8px; font-size: 8.5px; }
+    .interior-hud { bottom: 6px; left: 6px; right: 6px; gap: 4px; }
+    .interior-hint-pill { font-size: 8px; padding: 3.5px 7px; }
+    .int-ctrl-btn { padding: 4px 7px; font-size: 8.5px; }
+    .paint-bar { padding: 8px 10px; gap: 6px; }
+    .paint-label { font-size: 10px; }
+    .paint-swatch { width: 20px; height: 20px; }
+    .rev-card { padding: 10px 12px; margin-top: 10px; border-radius: 14px; }
+    .rev-head { margin-bottom: 8px; }
+    .rev-title { font-size: 9.5px; }
+    .rpm-readout { font-size: 13px; }
+    .rev-btn { padding: 7px 12px; font-size: 9.5px; }
+    .detail-info { gap: 12px; }
+    .detail-title { font-size: 21px; }
+    .detail-price { font-size: 17px; margin-top: 3px; }
+    .detail-desc { font-size: 11.5px; line-height: 1.48; }
+    .specs-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .spec-box { padding: 8px 8px; border-radius: 10px; }
+    .spec-k { font-size: 7.5px; letter-spacing: 0.08em; margin-bottom: 2px; }
+    .spec-v { font-size: 10.5px; }
+    .finance-box { padding: 10px 12px; border-radius: 14px; }
+    .finance-monthly { font-size: 16px; }
+    .cta-primary, .cta-secondary { padding: 11px 12px; font-size: 10.5px; min-width: 120px; }
 
     /* Compact 2-column Fleet Gallery on phones */
-    .modal-backdrop { padding: 10px; }
-    .modal-card { padding: 16px; border-radius: 18px; max-height: 90dvh; }
-    .modal-title { font-size: 16px; }
-    .fleet-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .fleet-body { padding: 9px 10px; gap: 3px; }
-    .fleet-name { font-size: 11px; line-height: 1.25; }
-    .fleet-meta { font-size: 9.5px; margin-bottom: 6px; }
-    .fleet-btn { padding: 6px 6px; font-size: 9px; }
+    .modal-backdrop { padding: 8px; }
+    .modal-card { padding: 14px; border-radius: 16px; max-height: 92dvh; }
+    .modal-header { margin-bottom: 12px; }
+    .modal-title { font-size: 15px; }
+    .fleet-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .fleet-body { padding: 8px 8px; gap: 2px; }
+    .fleet-name { font-size: 10.5px; line-height: 1.22; }
+    .fleet-meta { font-size: 9px; margin-bottom: 5px; }
+    .fleet-btn { padding: 5px 5px; font-size: 8.5px; }
     .form-row { grid-template-columns: 1fr; }
-    .toast { top: auto; bottom: 72px; right: 12px; left: 12px; text-align: center; }
+    .toast { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 60px); right: 10px; left: 10px; text-align: center; font-size: 11px; }
   }
 </style>
 </head>
@@ -2208,6 +2238,20 @@
   document.getElementById('btnHall2').addEventListener('click', () => setHall(2));
   document.getElementById('btnPrevHall').addEventListener('click', () => setHall(state.hall === 1 ? 2 : 1));
   document.getElementById('btnNextHall').addEventListener('click', () => setHall(state.hall === 1 ? 2 : 1));
+
+  // Touch swipe left/right on mobile showroom to switch Hall 1 <-> Hall 2
+  let swipeStartX = null;
+  const vp = document.getElementById('showroomViewport');
+  vp.addEventListener('touchstart', (e) => {
+    if (state.selectedCarId || e.touches.length !== 1) return;
+    swipeStartX = e.touches[0].clientX;
+  }, { passive: true });
+  vp.addEventListener('touchend', (e) => {
+    if (swipeStartX === null || state.selectedCarId) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    if (Math.abs(dx) > 58) setHall(state.hall === 1 ? 2 : 1);
+    swipeStartX = null;
+  }, { passive: true });
   document.getElementById('btnV12Jump').addEventListener('click', () => openCar('lamborghini', 'interior'));
 
   document.getElementById('btnW16').addEventListener('click', () => openModal('w16Modal'));
